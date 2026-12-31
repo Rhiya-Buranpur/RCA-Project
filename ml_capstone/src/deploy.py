@@ -6,6 +6,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any, Mapping
 
+import cloudpickle
 import joblib
 import pandas as pd
 
@@ -13,10 +14,14 @@ from src.data_loader import FEATURE_COLUMNS, GRADE_ORDER, assign_strength_grade
 
 
 def save_model(model: Any, path: str | Path, task: str, metadata: Mapping[str, Any] | None = None) -> Path:
-    """Persist a fitted pipeline and its task metadata in a joblib artifact."""
+    """Persist a fitted pipeline and metadata, including reloaded custom classes."""
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": model, "task": task, "metadata": dict(metadata or {})}, destination)
+    with destination.open("wb") as artifact:
+        cloudpickle.dump(
+            {"model": model, "task": task, "metadata": dict(metadata or {})},
+            artifact,
+        )
     return destination
 
 
@@ -33,7 +38,10 @@ def load_model(path: str | Path) -> dict[str, Any]:
 def model_bytes(model: Any, task: str, metadata: Mapping[str, Any] | None = None) -> bytes:
     """Serialize a fitted model bundle for a Streamlit download button."""
     buffer = BytesIO()
-    joblib.dump({"model": model, "task": task, "metadata": dict(metadata or {})}, buffer)
+    cloudpickle.dump(
+        {"model": model, "task": task, "metadata": dict(metadata or {})},
+        buffer,
+    )
     return buffer.getvalue()
 
 

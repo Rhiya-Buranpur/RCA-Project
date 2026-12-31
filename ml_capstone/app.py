@@ -717,10 +717,35 @@ def _show_predict(task: str, sample_size: int) -> None:
             {"model": result["models"][selected], "task": task}, payload
         )
         if task == "regression":
-            st.metric("Predicted strength", f"{output['predicted_strength_mpa']:.2f} MPa")
-            st.success(f"Derived strength grade: {output['strength_grade']}")
+            st.markdown(
+                f"""
+                <div class="prediction-result">
+                    <div class="prediction-label">Predicted compressive strength</div>
+                    <div class="prediction-value">
+                        {output['predicted_strength_mpa']:.2f}
+                        <span class="prediction-unit">MPa</span>
+                    </div>
+                    <div class="prediction-grade">
+                        Derived strength grade:
+                        <span class="grade-chip">{output['strength_grade']}</span>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
         else:
-            st.metric("Predicted grade", output["strength_grade"])
+            st.markdown(
+                f"""
+                <div class="prediction-result">
+                    <div class="prediction-label">Predicted concrete grade</div>
+                    <div class="prediction-value">{output['strength_grade']}</div>
+                    <div class="prediction-grade">
+                        Grade inferred from the selected model's classification.
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
 
 def _show_download(task: str, sample_size: int) -> None:
@@ -832,6 +857,47 @@ def main() -> None:
         [data-testid="stTabs"] button[aria-selected="true"] {
             color: #6d28d9 !important;
             border-bottom-color: #7e22ce !important;
+        }
+        .prediction-result {
+            background: linear-gradient(115deg, #312e81 0%, #7e22ce 58%, #c026d3 100%);
+            border: 1px solid #6b21a8;
+            border-radius: 20px;
+            box-shadow: 0 14px 32px rgba(91, 33, 182, 0.2);
+            margin: 20px 0;
+            padding: 24px 30px;
+        }
+        .prediction-label {
+            color: #fde68a !important;
+            font-size: 0.78rem;
+            font-weight: 750;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .prediction-value {
+            color: #ffffff !important;
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.25;
+            margin: 8px 0;
+        }
+        .prediction-unit {
+            color: #f3e8ff !important;
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+        .prediction-grade {
+            color: #ffffff !important;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .grade-chip {
+            background: #fde68a;
+            border-radius: 999px;
+            color: #3b0764 !important;
+            display: inline-block;
+            font-weight: 800;
+            margin-left: 8px;
+            padding: 5px 12px;
         }
         .dashboard-hero {
             background: linear-gradient(115deg, #312e81 0%, #7e22ce 55%, #c026d3 100%);
