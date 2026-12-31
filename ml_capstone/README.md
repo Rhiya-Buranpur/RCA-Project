@@ -73,9 +73,10 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-In the sidebar, choose the data size and one of the seven pages; switch tasks
-with the **REGRESSION** and **CLASSIFICATION** tabs. The app downloads the
-dataset on first use and caches it locally.
+The **Dashboard** is the landing page, with live dataset metrics, grade counts,
+and a strength-distribution chart. In the sidebar, choose the data size and one
+of the eight views; switch tasks with the **REGRESSION** and **CLASSIFICATION**
+tabs. The app downloads the dataset on first use and caches it locally.
 
 Run the smoke tests (which fit every model against real UCI records):
 

@@ -59,6 +59,7 @@ st.set_page_config(page_title="Concrete Strength ML Workbench", page_icon="🏗�
 
 DATA_SIZES = {"500 samples": 500, "750 samples": 750, "Full dataset (1,030)": 1030}
 PAGE_OPTIONS = [
+    "Dashboard",
     "EDA",
     "Preprocessing",
     "Train & Compare",
@@ -157,6 +158,109 @@ def _show_feature_stats(frame: pd.DataFrame) -> None:
     st.caption(
         "All learned transformations are fitted inside each sklearn Pipeline on training data only. "
         "Engineered inputs: water/cement ratio, supplementary cementitious total, and log(age + 1)."
+    )
+
+
+def _show_dashboard(frame: pd.DataFrame, task: str) -> None:
+    """Show a colorful, data-driven overview for the selected prediction task."""
+    task_label = "Compressive strength" if task == "regression" else "Strength grade"
+    st.markdown(
+        f"""
+        <div class="dashboard-hero">
+            <div class="hero-eyebrow">UCI CONCRETE STRENGTH WORKBENCH</div>
+            <h1>{task_label}, made understandable.</h1>
+            <p>Explore real mix-design data, compare machine-learning models,
+            and turn material measurements into useful predictions.</p>
+            <span class="hero-pill">LIVE DATA · RANDOM SEED 42 · {len(frame):,} SAMPLES</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    grade_counts = frame[GRADE_COLUMN].value_counts().reindex(GRADE_ORDER, fill_value=0)
+    average_strength = float(frame[TARGET_COLUMN].mean())
+    median_strength = float(frame[TARGET_COLUMN].median())
+    rare_grade = str(grade_counts.idxmin())
+
+    first, second, third, fourth = st.columns(4)
+    first.metric("Concrete records", f"{len(frame):,}", help="Real measurements from the UCI dataset.")
+    second.metric("Average strength", f"{average_strength:.1f} MPa")
+    third.metric("Median strength", f"{median_strength:.1f} MPa")
+    fourth.metric(
+        "Strength grades",
+        f"{len(GRADE_ORDER)}",
+        help=f"Least represented in this sample: {rare_grade}.",
+    )
+
+    st.markdown(
+        '<div class="section-heading">Your data at a glance</div>',
+        unsafe_allow_html=True,
+    )
+    grade_chart, strength_chart = st.columns([1, 1.25])
+    with grade_chart:
+        st.markdown(
+            '<div class="chart-heading">Mixes by strength grade</div>',
+            unsafe_allow_html=True,
+        )
+        figure, axis = plt.subplots(figsize=(7, 4))
+        palette = ["#38bdf8", "#34d399", "#fbbf24", "#fb923c", "#c084fc"]
+        bars = axis.bar(grade_counts.index, grade_counts.values, color=palette, width=0.68)
+        axis.set_ylabel("Number of records")
+        axis.spines[["top", "right"]].set_visible(False)
+        axis.grid(axis="y", alpha=0.18)
+        axis.set_axisbelow(True)
+        axis.bar_label(bars, padding=3, fontsize=9)
+        figure.tight_layout()
+        st.pyplot(figure)
+        plt.close(figure)
+    with strength_chart:
+        st.markdown(
+            '<div class="chart-heading">Compressive-strength distribution</div>',
+            unsafe_allow_html=True,
+        )
+        figure, axis = plt.subplots(figsize=(8, 4))
+        axis.hist(
+            frame[TARGET_COLUMN],
+            bins=28,
+            color="#14b8a6",
+            edgecolor="white",
+            linewidth=0.8,
+        )
+        axis.axvline(
+            median_strength,
+            color="#f97316",
+            linestyle="--",
+            linewidth=2,
+            label=f"Median {median_strength:.1f} MPa",
+        )
+        axis.set_xlabel("Compressive strength (MPa)")
+        axis.set_ylabel("Number of records")
+        axis.spines[["top", "right"]].set_visible(False)
+        axis.grid(axis="y", alpha=0.18)
+        axis.set_axisbelow(True)
+        axis.legend(frameon=False)
+        figure.tight_layout()
+        st.pyplot(figure)
+        plt.close(figure)
+
+    quality = validate_data(frame)
+    missing_count = sum(quality["missing_values"].values())
+    st.markdown(
+        '<div class="section-heading">Pick your next step</div>',
+        unsafe_allow_html=True,
+    )
+    left, right, bottom = st.columns(3)
+    left.markdown(
+        "**01 · Explore**  \nReview distributions, correlations, data quality, and the grade mix."
+    )
+    right.markdown(
+        "**02 · Compare**  \nTrain ten models, inspect validation tools, and examine prediction errors."
+    )
+    bottom.markdown(
+        "**03 · Predict**  \nEnter a concrete mix design, then download a fitted model and run metrics."
+    )
+    st.caption(
+        f"Data check: {missing_count} missing feature/target values · "
+        f"{quality['duplicate_rows']} duplicate rows · Source: UCI Concrete Compressive Strength."
     )
 
 
@@ -657,7 +761,9 @@ def render_task(task: str, sample_size: int, page: str) -> None:
     """Render the selected workbench page for one prediction task."""
     frame = cached_data(sample_size)
     st.caption(f"Using {len(frame):,} real UCI dataset rows; random seed 42.")
-    if page == "EDA":
+    if page == "Dashboard":
+        _show_dashboard(frame, task)
+    elif page == "EDA":
         _show_eda(frame, task)
     elif page == "Preprocessing":
         _show_preprocessing(frame, task)
@@ -675,13 +781,58 @@ def render_task(task: str, sample_size: int, page: str) -> None:
 
 def main() -> None:
     """Build and run the two-tab Streamlit application."""
+    st.markdown(
+        """
+        <style>
+        [data-testid="stAppViewContainer"] {
+            background: linear-gradient(145deg, #f6f9ff 0%, #f0faf8 58%, #fff8ef 100%);
+        }
+        [data-testid="stHeader"] { background: transparent; }
+        [data-testid="stSidebar"] {
+            background: linear-gradient(180deg, #102a43 0%, #164e63 100%);
+        }
+        [data-testid="stSidebar"] h2,
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+            color: #f1f7fb;
+        }
+        .block-container { max-width: 1440px; padding-top: 1.8rem; }
+        div[data-testid="stMetric"] {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #dbe8ef;
+            border-radius: 16px;
+            padding: 15px 18px;
+            box-shadow: 0 8px 22px rgba(16, 42, 67, 0.06);
+        }
+        .dashboard-hero {
+            background: linear-gradient(115deg, #102a43 0%, #155e75 55%, #0f766e 100%);
+            color: #f8fafc;
+            border-radius: 24px;
+            padding: 34px 38px;
+            margin: 8px 0 24px 0;
+            box-shadow: 0 18px 40px rgba(16, 42, 67, 0.17);
+        }
+        .dashboard-hero h1 { color: #ffffff; margin: 8px 0 10px 0; font-size: 2.25rem; }
+        .dashboard-hero p { color: #d8edf3; font-size: 1.05rem; max-width: 780px; }
+        .hero-eyebrow { color: #99f6e4; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; }
+        .hero-pill {
+            display: inline-block; margin-top: 10px; padding: 7px 12px;
+            border: 1px solid rgba(255,255,255,0.3); border-radius: 999px;
+            color: #ecfeff; font-size: 0.72rem; letter-spacing: 0.06em;
+        }
+        .section-heading { color: #123047; font-size: 1.35rem; font-weight: 750; margin: 26px 0 12px 0; }
+        .chart-heading { color: #164e63; font-size: 1.02rem; font-weight: 700; margin: 0 0 5px 4px; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     st.title("Concrete Strength ML Workbench")
     st.markdown(
         "Explore, compare, tune, evaluate, and deploy models trained on the "
         "UCI Concrete Compressive Strength dataset."
     )
     st.sidebar.header("Workbench")
-    page = st.sidebar.radio("Page", PAGE_OPTIONS)
+    page = st.sidebar.radio("View", PAGE_OPTIONS)
     size_label = st.sidebar.selectbox("Data size", list(DATA_SIZES))
     sample_size = DATA_SIZES[size_label]
     regression_tab, classification_tab = st.tabs(["REGRESSION", "CLASSIFICATION"])
