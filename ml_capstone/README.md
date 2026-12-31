@@ -77,6 +77,8 @@ The **Dashboard** is the landing page, with live dataset metrics, grade counts,
 and a strength-distribution chart. In the sidebar, choose the data size and one
 of the eight views; switch tasks with the **REGRESSION** and **CLASSIFICATION**
 tabs. The app downloads the dataset on first use and caches it locally.
+The **Download** view previews the selected model's test metrics and diagnostic
+visualizations before offering the fitted pipeline and run artifacts.
 
 Run the smoke tests (which fit every model against real UCI records):
 

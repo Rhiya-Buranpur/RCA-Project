@@ -148,7 +148,7 @@ and **CLASSIFICATION** tabs share the selected dataset size:
 | Tuning | Search controls and model sensitivity comparisons |
 | Evaluation | Error analysis, confusion/ROC/PR plots, decision surface, and binary threshold |
 | Predict | Eight mix-design inputs and a predicted strength and/or grade |
-| Download | Fitted pipeline (`.joblib`), metrics (`.csv`), and run configuration (`.json`) |
+| Download | Preview the selected model's test metrics and diagnostic plots, then download its fitted pipeline (`.joblib`), metrics (`.csv`), and run configuration (`.json`) |
 
 The first run downloads the dataset if it is not already cached. Streamlit caches
 data and fitted model results during the app session.

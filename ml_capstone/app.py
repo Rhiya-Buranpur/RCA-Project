@@ -753,6 +753,51 @@ def _show_download(task: str, sample_size: int) -> None:
     st.header("Download artifacts")
     result = cached_training(task, sample_size, task == "classification")
     selected = st.selectbox("Model artifact", list(result["models"]), key=f"download_{task}")
+    selected_metrics = result["metrics"].loc[
+        result["metrics"]["Model"] == selected
+    ].drop(columns="Model")
+    st.subheader(f"Preview: {selected}")
+    st.caption("These metrics and plots preview the selected fitted model on the held-out test split.")
+    st.dataframe(selected_metrics.style.format(precision=3), width="stretch")
+
+    split = result["split"]
+    if task == "regression":
+        prediction = result["predictions"][selected]
+        residual_figure, actual_figure = regression_diagnostic_figures(
+            split.y_test, prediction
+        )
+        residual_column, actual_column = st.columns(2)
+        residual_column.pyplot(residual_figure)
+        actual_column.pyplot(actual_figure)
+        plt.close(residual_figure)
+        plt.close(actual_figure)
+    else:
+        y_true = split.y_test.astype(str)
+        prediction = result["predictions"][selected].astype(str)
+        matrix_figure, matrix = confusion_matrix_figure(y_true, prediction, GRADE_ORDER)
+        st.pyplot(matrix_figure)
+        st.dataframe(pd.DataFrame(matrix, index=GRADE_ORDER, columns=GRADE_ORDER))
+        plt.close(matrix_figure)
+        curve_figure, aucs = multiclass_roc_pr_figure(
+            y_true, result["probabilities"][selected], GRADE_ORDER
+        )
+        st.pyplot(curve_figure)
+        st.write("One-vs-rest AUC by grade:", aucs)
+        plt.close(curve_figure)
+
+    importance = best_feature_importances(result["models"][selected])
+    if importance:
+        importance_figure = feature_importance_figure(
+            *importance, title=f"{selected} feature importance"
+        )
+        st.pyplot(importance_figure)
+        plt.close(importance_figure)
+
+    st.caption(
+        "The model bundle contains the fitted pipeline and run metadata. "
+        "Metrics and configuration are available as separate downloads below."
+    )
+    st.subheader("Download")
     st.download_button(
         "Download fitted pipeline (.joblib)",
         data=model_bytes(result["models"][selected], task, {"model_name": selected, "seed": 42}),
