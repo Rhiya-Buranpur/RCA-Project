@@ -202,7 +202,7 @@ def _show_dashboard(frame: pd.DataFrame, task: str) -> None:
             unsafe_allow_html=True,
         )
         figure, axis = plt.subplots(figsize=(7, 4))
-        palette = ["#38bdf8", "#34d399", "#fbbf24", "#fb923c", "#c084fc"]
+        palette = ["#8b5cf6", "#ec4899", "#f59e0b", "#06b6d4", "#84cc16"]
         bars = axis.bar(grade_counts.index, grade_counts.values, color=palette, width=0.68)
         axis.set_ylabel("Number of records")
         axis.spines[["top", "right"]].set_visible(False)
@@ -221,13 +221,13 @@ def _show_dashboard(frame: pd.DataFrame, task: str) -> None:
         axis.hist(
             frame[TARGET_COLUMN],
             bins=28,
-            color="#14b8a6",
+            color="#8b5cf6",
             edgecolor="white",
             linewidth=0.8,
         )
         axis.axvline(
             median_strength,
-            color="#f97316",
+            color="#fb7185",
             linestyle="--",
             linewidth=2,
             label=f"Median {median_strength:.1f} MPa",
@@ -785,43 +785,43 @@ def main() -> None:
         """
         <style>
         [data-testid="stAppViewContainer"] {
-            background: linear-gradient(145deg, #f6f9ff 0%, #f0faf8 58%, #fff8ef 100%);
+            background: linear-gradient(145deg, #faf7ff 0%, #fff7f4 55%, #f5f3ff 100%);
         }
         [data-testid="stHeader"] { background: transparent; }
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #102a43 0%, #164e63 100%);
+            background: linear-gradient(180deg, #21113f 0%, #4c1d95 58%, #6b21a8 100%);
         }
         [data-testid="stSidebar"] h2,
         [data-testid="stSidebar"] label,
         [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-            color: #f1f7fb;
+            color: #faf5ff;
         }
         .block-container { max-width: 1440px; padding-top: 1.8rem; }
         div[data-testid="stMetric"] {
             background: rgba(255, 255, 255, 0.92);
-            border: 1px solid #dbe8ef;
+            border: 1px solid #eadcf8;
             border-radius: 16px;
             padding: 15px 18px;
-            box-shadow: 0 8px 22px rgba(16, 42, 67, 0.06);
+            box-shadow: 0 8px 22px rgba(76, 29, 149, 0.08);
         }
         .dashboard-hero {
-            background: linear-gradient(115deg, #102a43 0%, #155e75 55%, #0f766e 100%);
+            background: linear-gradient(115deg, #312e81 0%, #7e22ce 55%, #c026d3 100%);
             color: #f8fafc;
             border-radius: 24px;
             padding: 34px 38px;
             margin: 8px 0 24px 0;
-            box-shadow: 0 18px 40px rgba(16, 42, 67, 0.17);
+            box-shadow: 0 18px 40px rgba(91, 33, 182, 0.2);
         }
         .dashboard-hero h1 { color: #ffffff; margin: 8px 0 10px 0; font-size: 2.25rem; }
-        .dashboard-hero p { color: #d8edf3; font-size: 1.05rem; max-width: 780px; }
-        .hero-eyebrow { color: #99f6e4; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; }
+        .dashboard-hero p { color: #f3e8ff; font-size: 1.05rem; max-width: 780px; }
+        .hero-eyebrow { color: #fde68a; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; }
         .hero-pill {
             display: inline-block; margin-top: 10px; padding: 7px 12px;
             border: 1px solid rgba(255,255,255,0.3); border-radius: 999px;
-            color: #ecfeff; font-size: 0.72rem; letter-spacing: 0.06em;
+            color: #fff1f2; font-size: 0.72rem; letter-spacing: 0.06em;
         }
-        .section-heading { color: #123047; font-size: 1.35rem; font-weight: 750; margin: 26px 0 12px 0; }
-        .chart-heading { color: #164e63; font-size: 1.02rem; font-weight: 700; margin: 0 0 5px 4px; }
+        .section-heading { color: #3b0764; font-size: 1.35rem; font-weight: 750; margin: 26px 0 12px 0; }
+        .chart-heading { color: #6b21a8; font-size: 1.02rem; font-weight: 700; margin: 0 0 5px 4px; }
         </style>
         """,
         unsafe_allow_html=True,
