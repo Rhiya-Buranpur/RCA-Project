@@ -784,36 +784,73 @@ def main() -> None:
     st.markdown(
         """
         <style>
+        html {
+            color-scheme: light;
+            --primary-color: #7e22ce;
+            --background-color: #ffffff;
+            --secondary-background-color: #f1eafa;
+            --text-color: #241b35;
+        }
+        .stApp { color: #241b35 !important; }
         [data-testid="stAppViewContainer"] {
-            background: linear-gradient(145deg, #faf7ff 0%, #fff7f4 55%, #f5f3ff 100%);
+            background: linear-gradient(145deg, #ffffff 0%, #fbf8ff 56%, #fffaf4 100%);
+            color: #241b35 !important;
         }
         [data-testid="stHeader"] { background: transparent; }
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #21113f 0%, #4c1d95 58%, #6b21a8 100%);
+            background: #f1eafa;
+            border-right: 1px solid #dfccef;
         }
         [data-testid="stSidebar"] h2,
         [data-testid="stSidebar"] label,
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-            color: #faf5ff;
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+            color: #2e1065 !important;
+        }
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] h1,
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] h2,
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] h3,
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] li,
+        [data-testid="stAppViewContainer"] label,
+        [data-testid="stAppViewContainer"] summary,
+        [data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] p,
+        [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p {
+            color: #302445 !important;
         }
         .block-container { max-width: 1440px; padding-top: 1.8rem; }
         div[data-testid="stMetric"] {
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid #eadcf8;
+            background: #ffffff;
+            border: 1px solid #dfccef;
             border-radius: 16px;
             padding: 15px 18px;
             box-shadow: 0 8px 22px rgba(76, 29, 149, 0.08);
         }
+        [data-testid="stMetricLabel"] p { color: #514663 !important; }
+        [data-testid="stMetricValue"] { color: #241b35 !important; }
+        [data-testid="stTabs"] button { color: #4c1d95 !important; }
+        [data-testid="stTabs"] button[aria-selected="true"] {
+            color: #6d28d9 !important;
+            border-bottom-color: #7e22ce !important;
+        }
         .dashboard-hero {
             background: linear-gradient(115deg, #312e81 0%, #7e22ce 55%, #c026d3 100%);
-            color: #f8fafc;
+            color: #ffffff;
             border-radius: 24px;
             padding: 34px 38px;
             margin: 8px 0 24px 0;
             box-shadow: 0 18px 40px rgba(91, 33, 182, 0.2);
         }
-        .dashboard-hero h1 { color: #ffffff; margin: 8px 0 10px 0; font-size: 2.25rem; }
-        .dashboard-hero p { color: #f3e8ff; font-size: 1.05rem; max-width: 780px; }
+        [data-testid="stAppViewContainer"] .dashboard-hero h1 {
+            color: #ffffff !important;
+            margin: 8px 0 10px 0;
+            font-size: 2.25rem;
+        }
+        [data-testid="stAppViewContainer"] .dashboard-hero p {
+            color: #ffffff !important;
+            font-size: 1.05rem;
+            max-width: 780px;
+        }
         .hero-eyebrow { color: #fde68a; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; }
         .hero-pill {
             display: inline-block; margin-top: 10px; padding: 7px 12px;
